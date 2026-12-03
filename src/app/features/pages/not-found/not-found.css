@@ -1,0 +1,29 @@
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(6deg);
+  }
+}
+
+.float-fast {
+  animation: float 5s ease-in-out infinite 1.5s;
+}
+
+.float-slow {
+  animation: float 6s ease-in-out infinite;
+}
+
+.float-mid {
+  animation: float 7s ease-in-out infinite 0.5s;
+}
+
+.float-medium {
+  animation: float 8s ease-in-out infinite 1s;
+}
+
+.float-slower {
+  animation: float 9s ease-in-out infinite 2s;
+}

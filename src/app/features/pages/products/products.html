@@ -1,0 +1,175 @@
+<section class="min-h-screen bg-gray-50/50">
+  <!-- Gradient Page Header Banner -->
+  <div class="bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 text-white">
+    <div class="container mx-auto px-4 py-10 sm:py-14">
+      <nav
+        aria-label="Breadcrumb"
+        class="flex items-center gap-2 text-sm text-white/70 mb-6 flex-wrap"
+      >
+        <a routerLink="/home" class="hover:text-white transition-colors">Home</a>
+        <span class="text-white/40">/</span>
+        @if (isCategoryOrSubcategoryFilter()) {
+          <a routerLink="/categories" class="hover:text-white transition-colors">Categories</a>
+          <span class="text-white/40">/</span>
+          <span class="text-white font-medium">{{ pageTitle() }}</span>
+        } @else if (isBrandOnlyFilter()) {
+          <a routerLink="/brands" class="hover:text-white transition-colors">Brands</a>
+          <span class="text-white/40">/</span>
+          <span class="text-white font-medium">{{ pageTitle() }}</span>
+        } @else if (hasActiveFilter()) {
+          <a routerLink="/products" class="hover:text-white transition-colors">All Products</a>
+          <span class="text-white/40">/</span>
+          <span class="text-white font-medium">{{ pageTitle() }}</span>
+        } @else {
+          <span class="text-white font-medium">All Products</span>
+        }
+      </nav>
+
+      <div class="flex items-center gap-5">
+        <div
+          class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-xl ring-1 ring-white/30 overflow-hidden shrink-0"
+        >
+          @if (activeCategoryImage(); as categoryImg) {
+            <img
+              [src]="categoryImg"
+              [alt]="activeCategoryName()"
+              class="w-12 h-12 object-contain rounded-lg"
+            />
+          } @else if (activeBrandImage(); as brandImg) {
+            <img
+              [src]="brandImg"
+              [alt]="activeBrandName()"
+              class="w-10 h-10 object-contain"
+            />
+          } @else {
+            <i [class]="'fa-solid text-3xl ' + heroIcon()" aria-hidden="true"></i>
+          }
+        </div>
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">{{ pageTitle() }}</h1>
+          <p class="text-white/80 mt-1">{{ pageSubtitle() }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Content -->
+  <div class="container mx-auto px-4 py-8">
+    @if (isLoading()) {
+      <app-loading message="Loading products..." />
+    } @else if (errorMessage()) {
+      <div
+        class="max-w-md mx-auto my-12 bg-white border border-red-100 rounded-2xl p-8 text-center shadow-sm"
+      >
+        <div
+          class="w-14 h-14 mx-auto mb-4 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl"
+        >
+          <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-lg font-bold text-gray-800 mb-2">Something went wrong</h2>
+        <p class="text-sm text-gray-500 mb-5">{{ errorMessage() }}</p>
+        <a
+          routerLink="/products"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors"
+        >
+          Try Again
+        </a>
+      </div>
+    } @else {
+      <!-- Active Filters Bar -->
+      @if (hasActiveFilter()) {
+        <div class="mb-6 flex items-center gap-3 flex-wrap">
+          <span class="flex items-center gap-2 text-sm text-gray-600">
+            <i class="fa-solid fa-filter" aria-hidden="true"></i>
+            Active Filters:
+          </span>
+
+          @if (activeSubcategoryId()) {
+            <button
+              type="button"
+              (click)="removeFilter('subcategory')"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium hover:bg-emerald-200 transition-colors cursor-pointer"
+            >
+              <i class="fa-solid fa-folder-open text-xs" aria-hidden="true"></i>
+              <span>{{ activeSubcategoryName() }}</span>
+              <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+            </button>
+          }
+
+          @if (activeCategoryId()) {
+            <button
+              type="button"
+              (click)="removeFilter('category')"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium hover:bg-emerald-200 transition-colors cursor-pointer"
+            >
+              <i class="fa-solid fa-layer-group text-xs" aria-hidden="true"></i>
+              <span>{{ activeCategoryName() }}</span>
+              <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+            </button>
+          }
+
+          @if (activeBrandId()) {
+            <button
+              type="button"
+              (click)="removeFilter('brand')"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-100 text-violet-700 text-sm font-medium hover:bg-violet-200 transition-colors cursor-pointer"
+            >
+              <i class="fa-solid fa-tags text-xs" aria-hidden="true"></i>
+              <span>{{ activeBrandName() }}</span>
+              <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+            </button>
+          }
+
+          @if (searchQuery()) {
+            <button
+              type="button"
+              (click)="removeFilter('search')"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium hover:bg-emerald-200 transition-colors cursor-pointer"
+            >
+              <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+              <span>"{{ searchQuery() }}"</span>
+              <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+            </button>
+          }
+
+          <a routerLink="/products" class="text-sm text-gray-500 hover:text-gray-700 underline">
+            Clear all
+          </a>
+        </div>
+      }
+
+      <!-- Product Count -->
+      <div class="mb-6 text-sm text-gray-500">
+        Showing {{ filteredProducts().length }}
+        {{ filteredProducts().length === 1 ? 'product' : 'products' }}
+      </div>
+
+      @if (filteredProducts().length === 0) {
+        <!-- Empty State -->
+        <div class="text-center py-20">
+          <div
+            class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-5"
+          >
+            <i class="fa-solid fa-box-open text-3xl text-gray-400" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">No Products Found</h3>
+          <p class="text-gray-500 mb-6">No products match your current filters.</p>
+          <a
+            routerLink="/products"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-600 text-white font-semibold hover:bg-primary-700 transition-colors"
+          >
+            View All Products
+          </a>
+        </div>
+      } @else {
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6"
+        >
+          @for (product of filteredProducts(); track product._id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

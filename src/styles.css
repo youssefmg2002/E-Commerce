@@ -1,3 +1,177 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import 'flowbite/src/themes/default';
+@plugin 'flowbite/plugin';
+@source '../node_modules/flowbite';
+
+@theme {
+  --font-sans: 'Exo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-200: #bbf7d0;
+  --color-primary-300: #86efac;
+  --color-primary-400: #4ade80;
+  --color-primary-500: #22c55e;
+  --color-primary-600: #16a34a;
+  --color-primary-700: #15803d;
+  --color-primary-800: #166534;
+  --color-primary-900: #14532d;
+}
+
+body {
+  font-family: 'Exo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/Exo-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/Exo-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/Exo-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/Exo-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Custom Toastr Styling (light card with colored icon & bottom progress bar) */
+.toast-container .ngx-toastr {
+  width: 320px;
+  padding: 16px 36px 20px 50px;
+  border-radius: 6px;
+  background-color: #ffffff;
+  background-position: 16px center;
+  background-size: 22px;
+  color: #6b7280;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  font-size: 0.875rem;
+}
+
+.toast-container .ngx-toastr:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+.toast-container .toast-title {
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.toast-container .toast-message {
+  color: #6b7280;
+}
+
+.toast-container .toast-close-button {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  float: none;
+  color: #9ca3af;
+  font-size: 18px;
+  font-weight: 400;
+  text-shadow: none;
+  opacity: 0.8;
+}
+
+.toast-container .toast-close-button:hover,
+.toast-container .toast-close-button:focus {
+  color: #374151;
+  opacity: 1;
+}
+
+.toast-container .toast-progress {
+  height: 4px;
+  opacity: 1;
+  z-index: 1;
+}
+
+.toast-container .toast-error {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e74c3c'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+}
+
+.toast-container .toast-error::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background-color: rgba(231, 76, 60, 0.2);
+}
+
+.toast-container .toast-error .toast-progress {
+  background-color: #e74c3c;
+}
+
+.toast-container .toast-success {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2307bc0c'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E");
+}
+
+.toast-container .toast-success::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background-color: rgba(7, 188, 12, 0.2);
+}
+
+.toast-container .toast-success .toast-progress {
+  background-color: #07bc0c;
+}
+
+.toast-container .toast-warning {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f1c40f'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+}
+
+.toast-container .toast-warning .toast-progress {
+  background-color: #f1c40f;
+}
+
+.toast-container .toast-info {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233498db'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/%3E%3C/svg%3E");
+}
+
+.toast-container .toast-info .toast-progress {
+  background-color: #3498db;
+}
+
+/* Home slider pagination bullets */
+.home-swiper .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.home-swiper .swiper-pagination-bullet-active {
+  width: 22px;
+  border-radius: 9999px;
+  opacity: 1;
+}

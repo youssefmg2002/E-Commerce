@@ -1,0 +1,317 @@
+<section class="container mx-auto px-4 py-8 min-h-[65vh]">
+  <!-- Breadcrumb & Header -->
+  <div class="mb-8">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+      <a routerLink="/home" class="hover:text-primary-600 transition-colors">Home</a>
+      <span>/</span>
+      <span class="text-gray-900 font-medium">My Orders</span>
+    </nav>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div
+          class="w-14 h-14 rounded-2xl bg-linear-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/25 shrink-0"
+        >
+          <i class="fa-solid fa-box text-2xl text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">My Orders</h1>
+          <p class="text-gray-500 text-sm mt-0.5">
+            Track and manage your {{ orders().length }}
+            {{ orders().length === 1 ? 'order' : 'orders' }}
+          </p>
+        </div>
+      </div>
+
+      <a
+        routerLink="/products"
+        class="self-start sm:self-auto text-primary-600 hover:text-primary-700 font-medium flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-primary-50 transition-all text-sm"
+      >
+        <i class="fa-solid fa-bag-shopping text-xs"></i>
+        Continue Shopping
+      </a>
+    </div>
+  </div>
+
+  @if (isLoading() && !hasLoaded()) {
+    <app-loading [message]="'Loading your orders...'" />
+  } @else if (orders().length === 0) {
+    <!-- Empty State -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center max-w-lg mx-auto my-8">
+      <div
+        class="w-20 h-20 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-5"
+      >
+        <i class="fa-solid fa-box-open text-3xl"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">No Orders Yet</h2>
+      <p class="text-gray-500 mb-6">
+        Looks like you haven't placed any orders yet. Start exploring our fresh products!
+      </p>
+      <a
+        routerLink="/products"
+        class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors shadow-md shadow-primary-600/20"
+      >
+        <i class="fa-solid fa-bag-shopping"></i>
+        Start Shopping
+      </a>
+    </div>
+  } @else {
+    <!-- Orders List -->
+    <div class="space-y-4">
+      @for (order of orders(); track order._id) {
+        @let status = getOrderStatus(order);
+        @let firstItem = order.cartItems[0];
+        @let extraCount = order.cartItems.length > 1 ? order.cartItems.length - 1 : 0;
+
+        <div
+          class="bg-white rounded-2xl border transition-all duration-300 overflow-hidden"
+          [class.border-primary-200]="isExpanded(order._id)"
+          [class.shadow-md]="isExpanded(order._id)"
+          [class.border-gray-100]="!isExpanded(order._id)"
+          [class.shadow-sm]="!isExpanded(order._id)"
+          [class.hover:shadow-md]="!isExpanded(order._id)"
+          [class.hover:border-gray-200]="!isExpanded(order._id)"
+        >
+          <div class="p-5 sm:p-6">
+            <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-6">
+              <!-- Thumbnail Stack -->
+              <div class="flex items-center gap-4">
+                <div class="relative shrink-0">
+                  <div
+                    class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-linear-to-br from-gray-50 to-white border border-gray-100 p-2.5 flex items-center justify-center overflow-hidden"
+                  >
+                    @if (firstItem?.product?.imageCover) {
+                      <img
+                        [src]="firstItem.product.imageCover"
+                        [alt]="firstItem.product.title || 'Order item'"
+                        class="w-full h-full object-contain"
+                      />
+                    } @else {
+                      <i class="fa-solid fa-box text-3xl text-gray-300"></i>
+                    }
+                  </div>
+
+                  @if (extraCount > 0) {
+                    <span
+                      class="absolute -top-2 -right-2 w-7 h-7 bg-gray-900 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md"
+                    >
+                      +{{ extraCount }}
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <!-- Order Summary Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+                  <div>
+                    <span
+                      [class]="
+                        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-2 ' +
+                        status.badgeClass
+                      "
+                    >
+                      <i [class]="status.icon + ' text-[11px]'"></i>
+                      {{ status.label }}
+                    </span>
+
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-hashtag text-xs text-gray-400"></i>
+                      <span class="font-bold text-gray-900 text-lg">{{ order.id }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Payment Method Icon Badge -->
+                  <div
+                    class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center shrink-0"
+                    [title]="
+                      order.paymentMethodType === 'card'
+                        ? 'Paid Online (Card)'
+                        : 'Cash on Delivery'
+                    "
+                  >
+                    @if (order.paymentMethodType === 'card') {
+                      <i class="fa-solid fa-credit-card text-primary-600"></i>
+                    } @else {
+                      <i class="fa-solid fa-money-bill text-gray-600"></i>
+                    }
+                  </div>
+                </div>
+
+                <!-- Date / Items / City Metadata -->
+                <div class="flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-4">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar text-xs text-gray-400"></i>
+                    {{ order.createdAt | date: 'MMM d, y' }}
+                  </span>
+                  <span class="text-gray-300">&bull;</span>
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-box text-xs text-gray-400"></i>
+                    {{ getTotalItemsCount(order) }}
+                    {{ getTotalItemsCount(order) === 1 ? 'item' : 'items' }}
+                  </span>
+                  @if (order.shippingAddress?.city) {
+                    <span class="text-gray-300">&bull;</span>
+                    <span class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-location-dot text-xs text-gray-400"></i>
+                      {{ order.shippingAddress?.city }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Price & Expand Button -->
+                <div class="flex items-center justify-between gap-4 pt-3 border-t border-gray-100">
+                  <div>
+                    <span class="text-2xl font-bold text-gray-900">
+                      {{ order.totalOrderPrice | number: '1.0-0' }}
+                    </span>
+                    <span class="text-sm font-medium text-gray-500 ml-1">EGP</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="toggleOrderDetails(order._id)"
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer"
+                    [class.bg-primary-600]="isExpanded(order._id)"
+                    [class.text-white]="isExpanded(order._id)"
+                    [class.bg-gray-100]="!isExpanded(order._id)"
+                    [class.text-gray-700]="!isExpanded(order._id)"
+                    [class.hover:bg-gray-200]="!isExpanded(order._id)"
+                  >
+                    <span>{{ isExpanded(order._id) ? 'Hide Details' : 'Details' }}</span>
+                    <i
+                      class="fa-solid fa-chevron-down text-xs transition-transform duration-200"
+                      [class.rotate-180]="isExpanded(order._id)"
+                    ></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Order Details Drawer -->
+          @if (isExpanded(order._id)) {
+            <div class="border-t border-gray-100 bg-gray-50/70 p-5 sm:p-6 space-y-6">
+              <!-- Ordered Items -->
+              <div>
+                <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <i class="fa-solid fa-bag-shopping text-primary-600"></i>
+                  Order Items ({{ order.cartItems.length }})
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  @for (item of order.cartItems; track item._id) {
+                    <a
+                      [routerLink]="['/products', item.product._id]"
+                      class="flex items-center gap-3.5 bg-white p-3.5 rounded-xl border border-gray-100 hover:border-primary-200 transition-colors"
+                    >
+                      <div
+                        class="w-16 h-16 rounded-xl bg-gray-50 border border-gray-100 p-1.5 shrink-0 flex items-center justify-center"
+                      >
+                        <img
+                          [src]="item.product.imageCover"
+                          [alt]="item.product.title"
+                          class="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-gray-900 text-sm truncate">
+                          {{ item.product.title }}
+                        </p>
+                        @if (item.product.category?.name) {
+                          <p class="text-xs text-primary-600 mt-0.5">
+                            {{ item.product.category?.name }}
+                          </p>
+                        }
+                        <p class="text-xs text-gray-500 mt-1">
+                          {{ item.count }} &times; {{ item.price | number: '1.0-0' }} EGP
+                        </p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <p class="font-bold text-gray-900 text-sm">
+                          {{ item.count * item.price | number: '1.0-0' }} EGP
+                        </p>
+                      </div>
+                    </a>
+                  }
+                </div>
+              </div>
+
+              <!-- Shipping & Payment Summary -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-xl border border-gray-100 p-4">
+                  <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-primary-600"></i>
+                    Shipping Address
+                  </h4>
+                  @if (order.shippingAddress) {
+                    <div class="space-y-1.5 text-sm text-gray-600">
+                      <p>
+                        <span class="font-medium text-gray-800">City:</span>
+                        {{ order.shippingAddress.city }}
+                      </p>
+                      <p>
+                        <span class="font-medium text-gray-800">Address:</span>
+                        {{ order.shippingAddress.details }}
+                      </p>
+                      <p>
+                        <span class="font-medium text-gray-800">Phone:</span>
+                        {{ order.shippingAddress.phone }}
+                      </p>
+                    </div>
+                  } @else {
+                    <p class="text-sm text-gray-500">No shipping address recorded.</p>
+                  }
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-100 p-4">
+                  <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-primary-600"></i>
+                    Payment &amp; Delivery Summary
+                  </h4>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex items-center justify-between text-gray-600">
+                      <span>Payment Method</span>
+                      <span class="font-semibold text-gray-900">
+                        {{ order.paymentMethodType === 'card' ? 'Online Card (Stripe)' : 'Cash on Delivery' }}
+                      </span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                      <span>Payment Status</span>
+                      @if (order.isPaid) {
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                          Paid
+                        </span>
+                      } @else {
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+                          Pay on Delivery
+                        </span>
+                      }
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                      <span>Delivery Status</span>
+                      @if (order.isDelivered) {
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                          Delivered
+                        </span>
+                      } @else {
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                          In Progress
+                        </span>
+                      }
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100 font-bold text-gray-900">
+                      <span>Total Paid / Due</span>
+                      <span class="text-primary-600">
+                        {{ order.totalOrderPrice | number: '1.0-0' }} EGP
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

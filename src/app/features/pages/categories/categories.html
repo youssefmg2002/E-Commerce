@@ -1,0 +1,87 @@
+@if (selectedCategoryId(); as categoryId) {
+  <app-subcategories [categoryId]="categoryId" [initialCategory]="selectedCategory()" />
+} @else {
+  <section class="min-h-screen bg-gray-50/50">
+    <!-- Gradient Page Header Banner -->
+    <div class="bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 text-white">
+      <div class="container mx-auto px-4 py-12 sm:py-16">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-white/70 mb-6">
+          <a routerLink="/home" class="hover:text-white transition-colors">Home</a>
+          <span class="text-white/40">/</span>
+          <span class="text-white font-medium">Categories</span>
+        </nav>
+
+        <div class="flex items-center gap-5">
+          <div
+            class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-xl ring-1 ring-white/30 shrink-0"
+          >
+            <i class="fa-solid fa-layer-group text-3xl" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">All Categories</h1>
+            <p class="text-white/80 mt-1">Browse our wide range of product categories</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories Content -->
+    <div class="container mx-auto px-4 py-10">
+      @if (isLoading()) {
+        <app-loading message="Loading categories..." />
+      } @else if (errorMessage()) {
+        <div
+          class="max-w-md mx-auto my-12 bg-white border border-red-100 rounded-2xl p-8 text-center shadow-sm"
+        >
+          <div
+            class="w-14 h-14 mx-auto mb-4 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl"
+          >
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+          </div>
+          <h2 class="text-lg font-bold text-gray-800 mb-2">Something went wrong</h2>
+          <p class="text-sm text-gray-500 mb-5">{{ errorMessage() }}</p>
+          <button
+            type="button"
+            (click)="getAllCategories()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors cursor-pointer"
+          >
+            Try Again
+          </button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+          @for (category of categoriesList(); track category._id) {
+            <a
+              [routerLink]="['/categories', category._id]"
+              class="group bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 hover:-translate-y-1 block"
+            >
+              <div class="aspect-square rounded-xl overflow-hidden bg-gray-50 mb-4">
+                <img
+                  [src]="category.image"
+                  [alt]="category.name"
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+              </div>
+
+              <h3
+                class="font-bold text-gray-900 text-center group-hover:text-primary-600 transition-colors"
+              >
+                {{ category.name }}
+              </h3>
+
+              <div
+                class="flex justify-center mt-2 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <span class="text-xs text-primary-600 flex items-center gap-1">
+                  <span>View Subcategories</span>
+                  <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                </span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}

@@ -1,0 +1,136 @@
+<section class="min-h-screen bg-gray-50/50">
+  <!-- Category Hero Header -->
+  <div class="bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 text-white">
+    <div class="container mx-auto px-4 py-12 sm:py-16">
+      <nav
+        aria-label="Breadcrumb"
+        class="flex items-center gap-2 text-sm text-white/70 mb-6 flex-wrap"
+      >
+        <a routerLink="/home" class="hover:text-white transition-colors">Home</a>
+        <span class="text-white/40">/</span>
+        <a routerLink="/categories" class="hover:text-white transition-colors">Categories</a>
+        <span class="text-white/40">/</span>
+        <span class="text-white font-medium">{{ category()?.name ?? 'Category' }}</span>
+      </nav>
+
+      <div class="flex items-center gap-5">
+        <div
+          class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-xl ring-1 ring-white/30 overflow-hidden shrink-0"
+        >
+          @if (category()?.image) {
+            <img
+              [src]="category()!.image"
+              [alt]="category()!.name"
+              class="w-12 h-12 object-contain rounded-lg"
+            />
+          } @else {
+            <i class="fa-solid fa-layer-group text-3xl" aria-hidden="true"></i>
+          }
+        </div>
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">
+            {{ category()?.name ?? 'Subcategories' }}
+          </h1>
+          <p class="text-white/80 mt-1">Choose a subcategory to browse products</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subcategories Content -->
+  <div class="container mx-auto px-4 py-10">
+    <a
+      routerLink="/categories"
+      class="inline-flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors mb-6"
+    >
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <span>Back to Categories</span>
+    </a>
+
+    @if (isLoading()) {
+      <app-loading message="Loading subcategories..." />
+    } @else if (errorMessage()) {
+      <div
+        class="max-w-md mx-auto my-12 bg-white border border-red-100 rounded-2xl p-8 text-center shadow-sm"
+      >
+        <div
+          class="w-14 h-14 mx-auto mb-4 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl"
+        >
+          <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-lg font-bold text-gray-800 mb-2">Something went wrong</h2>
+        <p class="text-sm text-gray-500 mb-5">{{ errorMessage() }}</p>
+        <button
+          type="button"
+          (click)="retry()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors cursor-pointer"
+        >
+          Try Again
+        </button>
+      </div>
+    } @else if (subcategoriesList().length === 0) {
+      <div
+        class="max-w-md mx-auto my-12 bg-white border border-gray-100 rounded-2xl p-8 text-center shadow-sm"
+      >
+        <div
+          class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-2xl"
+        >
+          <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">No subcategories found</h2>
+        <p class="text-sm text-gray-500 mb-6">
+          There are no subcategories listed under
+          {{ category()?.name ?? 'this category' }} yet. You can still browse all products in this
+          category.
+        </p>
+        <a
+          [routerLink]="['/products']"
+          [queryParams]="{ category: categoryId() }"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors"
+        >
+          <span>Browse Products</span>
+          <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+        </a>
+      </div>
+    } @else {
+      <div class="mb-6">
+        <h2 class="text-lg font-bold text-gray-900">
+          {{ subcategoriesList().length }}
+          {{ subcategoriesList().length === 1 ? 'Subcategory' : 'Subcategories' }}
+          @if (category()?.name) {
+            in {{ category()!.name }}
+          }
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        @for (sub of subcategoriesList(); track sub._id) {
+          <a
+            [routerLink]="['/products']"
+            [queryParams]="{ subcategory: sub._id }"
+            class="group bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 hover:-translate-y-1 block"
+          >
+            <div
+              class="w-14 h-14 rounded-xl bg-primary-50 flex items-center justify-center mb-4 group-hover:bg-primary-100 transition-colors"
+            >
+              <i class="fa-solid fa-folder-open text-2xl text-primary-600" aria-hidden="true"></i>
+            </div>
+
+            <h3
+              class="font-bold text-gray-900 text-lg group-hover:text-primary-600 transition-colors mb-2"
+            >
+              {{ sub.name }}
+            </h3>
+
+            <div
+              class="flex items-center gap-2 text-sm text-primary-600 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <span>Browse Products</span>
+              <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>

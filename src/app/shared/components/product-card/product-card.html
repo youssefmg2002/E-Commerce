@@ -1,0 +1,122 @@
+<div
+  class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md hover:-translate-y-2 transition-all duration-300 h-full flex flex-col"
+>
+  <div class="relative">
+    <a [routerLink]="['/products', product()._id]" class="block">
+      <img
+        class="w-full h-60 object-contain bg-white"
+        [alt]="product().title"
+        [src]="product().imageCover"
+        loading="lazy"
+      />
+    </a>
+
+    @if (discountPercentage(); as discount) {
+      <div class="absolute top-3 left-3">
+        <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">-{{ discount }}%</span>
+      </div>
+    }
+
+    <div class="absolute top-3 right-3 flex flex-col space-y-2">
+      <button
+        type="button"
+        (click)="onToggleWishlist()"
+        [disabled]="isWishlistPending()"
+        [class.text-red-500]="isInWishlist()"
+        [class.text-gray-600]="!isInWishlist()"
+        class="bg-white h-8 w-8 rounded-full flex items-center justify-center transition shadow-sm hover:text-red-500 disabled:opacity-60 cursor-pointer"
+        [title]="isInWishlist() ? 'Remove from wishlist' : 'Add to wishlist'"
+        [attr.aria-label]="isInWishlist() ? 'Remove from wishlist' : 'Add to wishlist'"
+        [attr.aria-pressed]="isInWishlist()"
+      >
+        @if (isWishlistPending()) {
+          <i class="fa-solid fa-spinner fa-spin text-xs"></i>
+        } @else if (isInWishlist()) {
+          <i class="fa-solid fa-heart text-red-500"></i>
+        } @else {
+          <i class="fa-regular fa-heart"></i>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="bg-white h-8 w-8 rounded-full flex items-center justify-center transition text-gray-600 hover:text-primary-600 shadow-sm cursor-pointer"
+        title="Compare product"
+        aria-label="Compare product"
+      >
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+
+      <a
+        [routerLink]="['/products', product()._id]"
+        class="bg-white h-8 w-8 rounded-full flex items-center justify-center transition text-gray-600 hover:text-primary-600 shadow-sm"
+        title="Quick view"
+        aria-label="View product details"
+      >
+        <i class="fa-regular fa-eye"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="p-4 flex flex-col flex-1 justify-between">
+    <div>
+      <div class="text-xs text-gray-500 mb-1">{{ product().category.name }}</div>
+      <h3 class="font-medium mb-1 cursor-pointer" [title]="product().title">
+        <a
+          class="line-clamp-2 hover:text-primary-600 transition-colors"
+          [routerLink]="['/products', product()._id]"
+        >
+          {{ product().title }}
+        </a>
+      </h3>
+    </div>
+
+    <div>
+      <div class="flex items-center mb-2">
+        <div class="flex items-center gap-0.5 text-yellow-400 text-xs mr-2">
+          @for (icon of starIcons(); track $index) {
+            <i [class]="icon"></i>
+          }
+        </div>
+        <span class="text-xs text-gray-500">
+          {{ product().ratingsAverage }} ({{ product().ratingsQuantity }})
+        </span>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          @if (product().priceAfterDiscount && product().priceAfterDiscount! < product().price) {
+            <span class="text-lg font-bold text-primary-600">
+              {{ product().priceAfterDiscount }} EGP
+            </span>
+            <span class="text-sm text-gray-500 line-through ml-2">{{ product().price }} EGP</span>
+          } @else {
+            <span class="text-lg font-bold text-gray-800">{{ product().price }} EGP</span>
+          }
+        </div>
+
+        <button
+          type="button"
+          (click)="onAddToCart()"
+          [disabled]="isCartPending() || product().quantity <= 0"
+          [title]="isInCart() ? 'Added to cart' : 'Add to cart'"
+          [attr.aria-label]="isInCart() ? 'Added to cart' : 'Add to cart'"
+          [class]="
+            'h-10 w-10 rounded-full flex items-center justify-center transition text-white disabled:opacity-70 cursor-pointer shrink-0 ' +
+            (isInCart()
+              ? 'bg-green-500 hover:bg-green-600'
+              : 'bg-primary-600 hover:bg-primary-700')
+          "
+        >
+          @if (isCartPending()) {
+            <i class="fa-solid fa-spinner fa-spin text-xs"></i>
+          } @else if (isInCart()) {
+            <i class="fa-solid fa-check"></i>
+          } @else {
+            <i class="fa-solid fa-plus"></i>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

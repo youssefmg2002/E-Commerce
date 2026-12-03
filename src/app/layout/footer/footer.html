@@ -1,0 +1,208 @@
+<!-- Trust features bar -->
+<div class="bg-primary-50 border-t border-primary-100">
+  <div class="container mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      @for (feature of features; track feature.title) {
+        <div class="flex items-center gap-3.5">
+          <div
+            class="w-12 h-12 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"
+          >
+            <i [class]="feature.icon + ' text-lg'"></i>
+          </div>
+          <div>
+            <h4 class="font-semibold text-gray-900 text-sm">{{ feature.title }}</h4>
+            <p class="text-xs text-gray-500">{{ feature.subtitle }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<footer class="bg-[#0f172a] text-gray-400">
+  <div class="container mx-auto px-4 pt-12 lg:pt-14 pb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+      <!-- Brand & Contact -->
+      <div class="lg:col-span-4 space-y-5">
+        <a routerLink="/home" class="inline-block bg-white px-4 py-2 rounded-lg">
+          <img
+            src="/images/freshcart-logo.svg"
+            alt="FreshCart"
+            width="150"
+            height="30"
+            class="h-7 w-auto"
+          />
+        </a>
+
+        <p class="text-sm leading-relaxed text-gray-400 max-w-sm">
+          FreshCart is your one-stop destination for quality products. From fashion to electronics,
+          we bring you the best brands at competitive prices with a seamless shopping experience.
+        </p>
+
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a
+              href="tel:+18001234567"
+              class="inline-flex items-center gap-2.5 hover:text-primary-400 transition-colors"
+            >
+              <i class="fa-solid fa-phone text-primary-500 text-xs w-4"></i>
+              <span>+1 (800) 123-4567</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="mailto:support@freshcart.com"
+              class="inline-flex items-center gap-2.5 hover:text-primary-400 transition-colors"
+            >
+              <i class="fa-regular fa-envelope text-primary-500 text-xs w-4"></i>
+              <span>support&#64;freshcart.com</span>
+            </a>
+          </li>
+          <li class="inline-flex items-center gap-2.5">
+            <i class="fa-solid fa-location-dot text-primary-500 text-xs w-4"></i>
+            <span>123 Commerce Street, New York, NY 10001</span>
+          </li>
+        </ul>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <a
+            href="#"
+            aria-label="Facebook"
+            class="w-9 h-9 rounded-full bg-gray-800 hover:bg-primary-600 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <i class="fa-brands fa-facebook-f text-sm"></i>
+          </a>
+          <a
+            href="#"
+            aria-label="Twitter"
+            class="w-9 h-9 rounded-full bg-gray-800 hover:bg-primary-600 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <i class="fa-brands fa-twitter text-sm"></i>
+          </a>
+          <a
+            href="#"
+            aria-label="Instagram"
+            class="w-9 h-9 rounded-full bg-gray-800 hover:bg-primary-600 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <i class="fa-brands fa-instagram text-sm"></i>
+          </a>
+          <a
+            href="#"
+            aria-label="YouTube"
+            class="w-9 h-9 rounded-full bg-gray-800 hover:bg-primary-600 text-gray-300 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <i class="fa-brands fa-youtube text-sm"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Shop -->
+      <div class="lg:col-span-2">
+        <h3 class="text-white font-semibold text-base mb-4">Shop</h3>
+        <ul class="space-y-2.5 text-sm">
+          @for (item of shopLinks; track item.label) {
+            <li>
+              <a
+                [routerLink]="item.path"
+                [queryParams]="item.queryParams"
+                class="hover:text-primary-400 transition-colors"
+              >
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Account -->
+      <div class="lg:col-span-2">
+        <h3 class="text-white font-semibold text-base mb-4">Account</h3>
+        <ul class="space-y-2.5 text-sm">
+          @for (item of accountLinks; track item.label) {
+            <li>
+              <a [routerLink]="item.path" class="hover:text-primary-400 transition-colors">
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div class="lg:col-span-2">
+        <h3 class="text-white font-semibold text-base mb-4">Support</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a routerLink="/contact" class="hover:text-primary-400 transition-colors">
+              Contact Us
+            </a>
+          </li>
+          <li>
+            <a href="mailto:support@freshcart.com" class="hover:text-primary-400 transition-colors">
+              Help Center
+            </a>
+          </li>
+          <li>
+            <a routerLink="/orders" class="hover:text-primary-400 transition-colors">
+              Track Order
+            </a>
+          </li>
+          <li>
+            <a routerLink="/products" class="hover:text-primary-400 transition-colors">
+              Shipping Info
+            </a>
+          </li>
+          <li>
+            <a routerLink="/products" class="hover:text-primary-400 transition-colors">
+              Returns &amp; Refunds
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal -->
+      <div class="lg:col-span-2">
+        <h3 class="text-white font-semibold text-base mb-4">Legal</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a routerLink="/home" class="hover:text-primary-400 transition-colors">
+              Privacy Policy
+            </a>
+          </li>
+          <li>
+            <a routerLink="/home" class="hover:text-primary-400 transition-colors">
+              Terms of Service
+            </a>
+          </li>
+          <li>
+            <a routerLink="/home" class="hover:text-primary-400 transition-colors">
+              Cookie Policy
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div
+      class="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm"
+    >
+      <p class="text-gray-500">&copy; {{ currentYear }} FreshCart. All rights reserved.</p>
+
+      <div class="flex items-center gap-4 text-gray-400">
+        <span class="inline-flex items-center gap-1.5 text-xs">
+          <i class="fa-brands fa-cc-visa text-lg"></i>
+          <span>Visa</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-xs">
+          <i class="fa-brands fa-cc-mastercard text-lg"></i>
+          <span>Mastercard</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-xs">
+          <i class="fa-brands fa-cc-paypal text-lg"></i>
+          <span>PayPal</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>

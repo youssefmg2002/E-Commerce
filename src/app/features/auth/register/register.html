@@ -1,0 +1,348 @@
+<section class="py-8 sm:py-10">
+  <div class="container max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 p-4">
+    <!-- Left Column: Brand Pitch & Review -->
+    <div class="flex flex-col justify-start">
+      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">
+        Welcome to <span class="text-primary-600">FreshCart</span>
+      </h1>
+      <p class="text-lg sm:text-xl text-gray-600 mt-2 mb-4">
+        Join thousands of happy customers who enjoy fresh groceries delivered right to their
+        doorstep.
+      </p>
+
+      <ul class="space-y-6 my-8">
+        @for (benefit of benefits; track benefit.title) {
+          <li class="flex items-start gap-4">
+            <div
+              class="size-12 shrink-0 text-lg bg-primary-200/70 text-primary-600 rounded-full flex justify-center items-center"
+            >
+              <i [class]="benefit.icon"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900">{{ benefit.title }}</h2>
+              <p class="text-gray-600 text-sm sm:text-base">{{ benefit.description }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <!-- Testimonial Card -->
+      <div class="bg-white border border-gray-100 shadow-sm p-5 rounded-xl">
+        <div class="flex items-center gap-4 mb-4">
+          <img
+            src="/images/review-author.webp"
+            alt="Sarah Johnson"
+            width="48"
+            height="48"
+            loading="lazy"
+            class="size-12 rounded-full object-cover shrink-0"
+          />
+          <div>
+            <h3 class="font-semibold text-gray-900">Sarah Johnson</h3>
+            <div class="flex items-center gap-0.5 text-yellow-400 text-sm mt-0.5">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+        </div>
+        <blockquote>
+          <p class="italic text-gray-600 text-sm sm:text-base leading-relaxed">
+            "FreshCart has transformed my shopping experience. The quality of the products is
+            outstanding, and the delivery is always on time. Highly recommend!"
+          </p>
+        </blockquote>
+      </div>
+    </div>
+
+    <!-- Right Column: Create Account Form -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-lg px-5 sm:px-8 py-8 sm:py-10">
+      <h2 class="text-center text-2xl sm:text-3xl font-semibold text-gray-900 mb-2">
+        Create Your Account
+      </h2>
+      <p class="text-center text-gray-500 text-sm sm:text-base">
+        Start your fresh journey with us today
+      </p>
+
+      <!-- Social Sign-up Buttons (Design Only) -->
+      <div class="flex flex-col sm:flex-row gap-3 my-8">
+        <button
+          type="button"
+          aria-label="Sign up with Google"
+          class="flex-1 py-2.5 px-4 rounded-lg bg-transparent border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium flex justify-center items-center gap-2 transition-colors cursor-pointer"
+        >
+          <i class="fa-brands fa-google text-red-600"></i>
+          <span>Google</span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="Sign up with Facebook"
+          class="flex-1 py-2.5 px-4 rounded-lg bg-transparent border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium flex justify-center items-center gap-2 transition-colors cursor-pointer"
+        >
+          <i class="fa-brands fa-facebook text-blue-600"></i>
+          <span>Facebook</span>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative w-full h-px bg-gray-200 my-6 flex items-center justify-center">
+        <span class="bg-white px-4 text-sm text-gray-500">or</span>
+      </div>
+
+      <!-- API Error Alert -->
+      @if (errorMessage(); as error) {
+        <div
+          role="alert"
+          class="mb-6 flex items-center gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+        <!-- Name -->
+        <div class="flex flex-col gap-1.5">
+          <label for="name" class="text-sm font-medium text-gray-700">Name*</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="Ali"
+            autocomplete="name"
+            class="w-full px-4 py-2.5 rounded-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+            [class]="
+              registerForm.controls.name.invalid && registerForm.controls.name.touched
+                ? 'border-red-400'
+                : 'border-gray-300'
+            "
+          />
+          @if (registerForm.controls.name.invalid && registerForm.controls.name.touched) {
+            <p class="text-xs text-red-500">
+              @if (registerForm.controls.name.hasError('required')) {
+                Name is required.
+              } @else if (registerForm.controls.name.hasError('minlength')) {
+                Name must be at least 3 characters.
+              } @else {
+                Name must be at most 30 characters.
+              }
+            </p>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="flex flex-col gap-1.5">
+          <label for="email" class="text-sm font-medium text-gray-700">Email*</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="ali@example.com"
+            autocomplete="email"
+            class="w-full px-4 py-2.5 rounded-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+            [class]="
+              registerForm.controls.email.invalid && registerForm.controls.email.touched
+                ? 'border-red-400'
+                : 'border-gray-300'
+            "
+          />
+          @if (registerForm.controls.email.invalid && registerForm.controls.email.touched) {
+            <p class="text-xs text-red-500">
+              @if (registerForm.controls.email.hasError('required')) {
+                Email is required.
+              } @else {
+                Please enter a valid email address.
+              }
+            </p>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="flex flex-col gap-1.5">
+          <label for="password" class="text-sm font-medium text-gray-700">Password*</label>
+          <div class="relative">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="create a strong password"
+              autocomplete="new-password"
+              class="w-full px-4 py-2.5 pr-11 rounded-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+              [class]="
+                registerForm.controls.password.invalid && registerForm.controls.password.touched
+                  ? 'border-red-400'
+                  : 'border-gray-300'
+              "
+            />
+            <button
+              type="button"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+            >
+              <i [class]="showPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+            </button>
+          </div>
+
+          <!-- Password Strength Bar -->
+          <div class="mt-1">
+            <div class="flex items-center gap-2">
+              <div
+                class="grow h-1.5 bg-gray-200 rounded-md overflow-hidden"
+                role="progressbar"
+                [attr.aria-valuenow]="passwordStrength().percent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-label]="'Password strength: ' + passwordStrength().label"
+              >
+                <div
+                  class="h-full transition-all duration-300 ease-out"
+                  [class]="passwordStrength().barClass"
+                  [style.width.%]="passwordStrength().percent"
+                ></div>
+              </div>
+              <span
+                class="text-xs font-medium min-w-[48px] text-right"
+                [class]="passwordStrength().textClass"
+              >
+                {{ passwordStrength().label }}
+              </span>
+            </div>
+          </div>
+
+          <p class="text-gray-500 text-xs">
+            Must be at least 6 characters with uppercase, lowercase, number, and special character
+          </p>
+
+          @if (registerForm.controls.password.invalid && registerForm.controls.password.touched) {
+            <p class="text-xs text-red-500">
+              @if (registerForm.controls.password.hasError('required')) {
+                Password is required.
+              } @else if (registerForm.controls.password.hasError('minlength')) {
+                Password must be at least 6 characters.
+              } @else {
+                Password must contain an uppercase letter, lowercase letter, number, and special
+                character.
+              }
+            </p>
+          }
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="flex flex-col gap-1.5">
+          <label for="rePassword" class="text-sm font-medium text-gray-700">
+            Confirm Password*
+          </label>
+          <div class="relative">
+            <input
+              id="rePassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              formControlName="rePassword"
+              placeholder="confirm your password"
+              autocomplete="new-password"
+              class="w-full px-4 py-2.5 pr-11 rounded-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+              [class]="
+                (registerForm.controls.rePassword.invalid ||
+                  registerForm.hasError('passwordMismatch')) &&
+                registerForm.controls.rePassword.touched
+                  ? 'border-red-400'
+                  : 'border-gray-300'
+              "
+            />
+            <button
+              type="button"
+              (click)="toggleConfirmPassword()"
+              [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+            >
+              <i
+                [class]="showConfirmPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"
+              ></i>
+            </button>
+          </div>
+          @if (registerForm.controls.rePassword.touched) {
+            @if (registerForm.controls.rePassword.hasError('required')) {
+              <p class="text-xs text-red-500">Please confirm your password.</p>
+            } @else if (registerForm.hasError('passwordMismatch')) {
+              <p class="text-xs text-red-500">Passwords do not match.</p>
+            }
+          }
+        </div>
+
+        <!-- Phone Number -->
+        <div class="flex flex-col gap-1.5">
+          <label for="phone" class="text-sm font-medium text-gray-700">Phone Number*</label>
+          <input
+            id="phone"
+            type="tel"
+            formControlName="phone"
+            placeholder="+1 234 567 8900"
+            autocomplete="tel"
+            class="w-full px-4 py-2.5 rounded-lg border bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+            [class]="
+              registerForm.controls.phone.invalid && registerForm.controls.phone.touched
+                ? 'border-red-400'
+                : 'border-gray-300'
+            "
+          />
+          @if (registerForm.controls.phone.invalid && registerForm.controls.phone.touched) {
+            <p class="text-xs text-red-500">
+              @if (registerForm.controls.phone.hasError('required')) {
+                Phone number is required.
+              } @else {
+                Please enter a valid phone number.
+              }
+            </p>
+          }
+        </div>
+
+        <!-- Terms Checkbox -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-start gap-2.5">
+            <input
+              id="terms"
+              type="checkbox"
+              formControlName="terms"
+              class="mt-0.5 size-4 rounded border-gray-300 text-primary-600 accent-primary-600 focus:ring-primary-500 cursor-pointer"
+            />
+            <label for="terms" class="text-sm text-gray-600 cursor-pointer">
+              I agree to the
+              <a routerLink="/home" class="text-primary-600 hover:underline">Terms of Service</a>
+              and
+              <a routerLink="/home" class="text-primary-600 hover:underline">Privacy Policy</a> *
+            </label>
+          </div>
+          @if (registerForm.controls.terms.invalid && registerForm.controls.terms.touched) {
+            <p class="text-xs text-red-500">
+              You must agree to the Terms of Service and Privacy Policy.
+            </p>
+          }
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          [disabled]="isSubmitting()"
+          [attr.aria-busy]="isSubmitting()"
+          class="w-full py-3 px-6 rounded-lg bg-primary-600 text-white font-semibold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        >
+          @if (isSubmitting()) {
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span>Creating Account...</span>
+          } @else {
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Create My Account</span>
+          }
+        </button>
+      </form>
+
+      <p class="border-t pt-6 mt-6 border-gray-200 text-center text-sm text-gray-600">
+        Already have an account?
+        <a routerLink="/login" class="text-primary-600 hover:underline font-medium">Sign In</a>
+      </p>
+    </div>
+  </div>
+</section>

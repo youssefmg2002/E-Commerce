@@ -1,0 +1,235 @@
+<section id="login-section" class="container py-12 lg:py-16 mx-auto px-4">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center max-w-7xl mx-auto">
+    <!-- Left Column: Brand Illustration & Highlights -->
+    <div class="hidden lg:block">
+      <div class="text-center space-y-6">
+        <img
+          class="w-full h-96 object-cover rounded-2xl shadow-lg"
+          src="https://storage.googleapis.com/uxpilot-auth.appspot.com/2e5810ff3e-e750761ebcd4ae5907db.png"
+          alt="fresh vegetables and fruits shopping cart illustration, modern clean style, green theme"
+        />
+        <div class="space-y-4">
+          <h2 class="text-3xl font-bold text-gray-800">
+            FreshCart - Your One-Stop Shop for Fresh Products
+          </h2>
+          <p class="text-lg text-gray-600">
+            Join thousands of happy customers who trust FreshCart for their daily grocery needs
+          </p>
+          <div class="flex items-center justify-center space-x-8 text-sm text-gray-500">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-truck text-primary-600" aria-hidden="true"></i>
+              <span>Free Delivery</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-shield-halved text-primary-600" aria-hidden="true"></i>
+              <span>Secure Payment</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-clock text-primary-600" aria-hidden="true"></i>
+              <span>24/7 Support</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Login Card -->
+    <div class="w-full">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-xl p-6 sm:p-8 lg:p-12">
+        <div class="text-center mb-8">
+          <div class="flex items-center justify-center mb-4">
+            <span class="text-3xl font-bold text-primary-600">
+              Fresh<span class="text-gray-800">Cart</span>
+            </span>
+          </div>
+          <h1 class="text-2xl font-bold text-gray-800 mb-2">Welcome Back!</h1>
+          <p class="text-gray-600">Sign in to continue your fresh shopping experience</p>
+        </div>
+
+        <!-- Social Login Buttons (Design Only) -->
+        <div class="space-y-3 mb-6">
+          <button
+            type="button"
+            class="w-full flex items-center justify-center gap-3 py-3 px-4 border-2 border-gray-200 rounded-xl hover:border-primary-300 hover:bg-primary-50 transition-all duration-200 cursor-pointer"
+          >
+            <i class="fa-brands fa-google text-red-500 text-lg" aria-hidden="true"></i>
+            <span class="font-medium text-gray-700">Continue with Google</span>
+          </button>
+
+          <button
+            type="button"
+            class="w-full flex items-center justify-center gap-3 py-3 px-4 border-2 border-gray-200 rounded-xl hover:border-primary-300 hover:bg-primary-50 transition-all duration-200 cursor-pointer"
+          >
+            <i class="fa-brands fa-facebook text-blue-600 text-lg" aria-hidden="true"></i>
+            <span class="font-medium text-gray-700">Continue with Facebook</span>
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-200"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-4 bg-white text-gray-500 font-medium">OR CONTINUE WITH EMAIL</span>
+          </div>
+        </div>
+
+        <!-- API Error Alert -->
+        @if (errorMessage()) {
+          <div
+            role="alert"
+            class="mb-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0" aria-hidden="true"></i>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <!-- Login Form -->
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6" novalidate>
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
+              Email Address
+            </label>
+            <div class="relative">
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="Enter your email"
+                class="w-full px-4 py-3 pl-12 border-2 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+                [class.border-gray-200]="!(loginForm.controls.email.touched && loginForm.controls.email.invalid)"
+                [class.border-red-400]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+              />
+              <i
+                class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                aria-hidden="true"
+              ></i>
+            </div>
+            @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (loginForm.controls.email.hasError('required')) {
+                  Email address is required.
+                } @else if (loginForm.controls.email.hasError('email')) {
+                  Please enter a valid email address.
+                }
+              </p>
+            }
+          </div>
+
+          <!-- Password -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="password" class="block text-sm font-semibold text-gray-700">
+                Password
+              </label>
+              <a
+                routerLink="/forget-password"
+                class="text-sm text-primary-600 hover:text-primary-700 font-medium"
+              >
+                Forgot Password?
+              </a>
+            </div>
+            <div class="relative">
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                class="w-full px-4 py-3 pl-12 pr-12 border-2 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+                [class.border-gray-200]="!(loginForm.controls.password.touched && loginForm.controls.password.invalid)"
+                [class.border-red-400]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+              />
+              <i
+                class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                aria-hidden="true"
+              ></i>
+              <button
+                type="button"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <i
+                  class="fa-solid"
+                  [class.fa-eye]="!showPassword()"
+                  [class.fa-eye-slash]="showPassword()"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+            @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (loginForm.controls.password.hasError('required')) {
+                  Password is required.
+                } @else if (loginForm.controls.password.hasError('minlength')) {
+                  Password must be at least 6 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <!-- Keep Me Signed In -->
+          <div class="flex items-center justify-between">
+            <label for="rememberMe" class="flex items-center cursor-pointer select-none">
+              <input
+                id="rememberMe"
+                type="checkbox"
+                formControlName="rememberMe"
+                class="h-4 w-4 text-primary-600 accent-primary-600 border-2 border-gray-300 rounded focus:ring-primary-500 cursor-pointer"
+              />
+              <span class="ml-3 text-sm text-gray-700">Keep me signed in</span>
+            </label>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="w-full bg-primary-600 text-white py-3 px-4 rounded-xl hover:bg-primary-700 transition-all duration-200 font-semibold text-lg shadow-lg hover:shadow-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            @if (isSubmitting()) {
+              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+              <span>Signing In...</span>
+            } @else {
+              <span>Sign In</span>
+            }
+          </button>
+        </form>
+
+        <!-- Register Link -->
+        <div class="text-center mt-8 pt-6 border-t border-gray-100">
+          <p class="text-gray-600">
+            New to FreshCart?
+            <a
+              routerLink="/register"
+              class="text-primary-600 hover:text-primary-700 font-semibold ms-1"
+            >
+              Create an account
+            </a>
+          </p>
+        </div>
+
+        <!-- Bottom Trust Badges -->
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-xs text-gray-500">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <span>SSL Secured</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+            <span>50K+ Users</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+            <span>4.9 Rating</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

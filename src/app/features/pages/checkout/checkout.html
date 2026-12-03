@@ -1,0 +1,578 @@
+<section class="bg-gray-50/60 min-h-[70vh] py-8">
+  <div class="container mx-auto px-4">
+    <!-- Breadcrumb & Header -->
+    <div class="mb-8">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a routerLink="/home" class="hover:text-primary-600 transition-colors">Home</a>
+        <span>/</span>
+        <a routerLink="/cart" class="hover:text-primary-600 transition-colors">Cart</a>
+        <span>/</span>
+        <span class="text-gray-900 font-medium">Checkout</span>
+      </nav>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+            <span
+              class="bg-linear-to-br from-primary-600 to-primary-700 text-white w-12 h-12 rounded-xl flex items-center justify-center shadow-lg shadow-primary-600/20"
+            >
+              <i class="fa-solid fa-receipt text-xl"></i>
+            </span>
+            Complete Your Order
+          </h1>
+          <p class="text-gray-500 mt-2">Review your items and complete your purchase</p>
+        </div>
+
+        <a
+          routerLink="/cart"
+          class="text-primary-600 hover:text-primary-700 font-medium flex items-center gap-2 transition-colors self-start sm:self-auto"
+        >
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+          Back to Cart
+        </a>
+      </div>
+    </div>
+
+    @if (cartService.isLoading() && !cartService.hasLoaded()) {
+      <app-loading [message]="'Loading checkout details...'" />
+    } @else if (cartItems().length === 0) {
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center max-w-lg mx-auto my-12">
+        <div
+          class="w-20 h-20 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-5"
+        >
+          <i class="fa-solid fa-cart-shopping text-3xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
+        <p class="text-gray-500 mb-6">
+          Add items to your cart before proceeding to checkout.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            routerLink="/products"
+            class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors shadow-md shadow-primary-600/20"
+          >
+            <i class="fa-solid fa-bag-shopping"></i>
+            Browse Products
+          </a>
+          <a
+            routerLink="/orders"
+            class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-3 rounded-xl transition-colors"
+          >
+            <i class="fa-solid fa-box"></i>
+            View Orders
+          </a>
+        </div>
+      </div>
+    } @else {
+      <form [formGroup]="shippingForm" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          <!-- Left Column: Shipping Address & Payment Method -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Shipping Address Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+              <div class="bg-linear-to-r from-primary-600 to-primary-700 px-6 py-4">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-house"></i>
+                  Shipping Address
+                </h2>
+                <p class="text-primary-100 text-sm mt-0.5">
+                  Where should we deliver your order?
+                </p>
+              </div>
+
+              <div class="p-6 space-y-5">
+                <!-- Saved Addresses Picker -->
+                @if (savedAddresses().length > 0) {
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                        <i class="fa-solid fa-bookmark text-primary-600 text-xs"></i>
+                        Saved Addresses
+                      </span>
+                      <a
+                        routerLink="/profile/addresses"
+                        class="text-xs font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                      >
+                        Manage Addresses
+                      </a>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-3">
+                      Select a saved address or enter a new one below
+                    </p>
+
+                    <div class="space-y-3">
+                      @for (addr of savedAddresses(); track addr._id) {
+                        <button
+                          type="button"
+                          (click)="selectSavedAddress(addr)"
+                          class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start justify-between gap-4 cursor-pointer"
+                          [class.border-primary-500]="selectedAddressId() === addr._id"
+                          [class.bg-primary-50/60]="selectedAddressId() === addr._id"
+                          [class.border-gray-200]="selectedAddressId() !== addr._id"
+                          [class.hover:border-primary-300]="selectedAddressId() !== addr._id"
+                        >
+                          <div class="flex items-start gap-3.5 min-w-0">
+                            <div
+                              class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors"
+                              [class.bg-primary-600]="selectedAddressId() === addr._id"
+                              [class.text-white]="selectedAddressId() === addr._id"
+                              [class.bg-gray-100]="selectedAddressId() !== addr._id"
+                              [class.text-gray-500]="selectedAddressId() !== addr._id"
+                            >
+                              <i class="fa-solid fa-location-dot text-sm"></i>
+                            </div>
+                            <div class="min-w-0">
+                              <p class="font-bold text-gray-900 text-sm">{{ addr.name }}</p>
+                              <p class="text-xs text-gray-600 mt-0.5 break-words">
+                                {{ addr.details }}
+                              </p>
+                              <div
+                                class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-gray-500"
+                              >
+                                <span class="flex items-center gap-1.5">
+                                  <i class="fa-solid fa-phone text-[11px] text-gray-400"></i>
+                                  {{ addr.phone }}
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                  <i class="fa-solid fa-city text-[11px] text-gray-400"></i>
+                                  {{ addr.city }}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div
+                            class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-1 transition-all"
+                            [class.bg-primary-600]="selectedAddressId() === addr._id"
+                            [class.text-white]="selectedAddressId() === addr._id"
+                            [class.border-2]="selectedAddressId() !== addr._id"
+                            [class.border-gray-300]="selectedAddressId() !== addr._id"
+                          >
+                            @if (selectedAddressId() === addr._id) {
+                              <i class="fa-solid fa-check text-xs"></i>
+                            }
+                          </div>
+                        </button>
+                      }
+
+                      <button
+                        type="button"
+                        (click)="useDifferentAddress()"
+                        class="w-full text-left p-4 rounded-xl border-2 border-dashed transition-all flex items-center gap-3.5 cursor-pointer"
+                        [class.border-primary-500]="selectedAddressId() === null"
+                        [class.bg-primary-50/50]="selectedAddressId() === null"
+                        [class.border-gray-300]="selectedAddressId() !== null"
+                        [class.hover:border-primary-400]="selectedAddressId() !== null"
+                      >
+                        <div
+                          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                          [class.bg-primary-600]="selectedAddressId() === null"
+                          [class.text-white]="selectedAddressId() === null"
+                          [class.bg-gray-100]="selectedAddressId() !== null"
+                          [class.text-gray-500]="selectedAddressId() !== null"
+                        >
+                          <i class="fa-solid fa-plus text-sm"></i>
+                        </div>
+                        <div>
+                          <p
+                            class="font-bold text-sm"
+                            [class.text-primary-700]="selectedAddressId() === null"
+                            [class.text-gray-800]="selectedAddressId() !== null"
+                          >
+                            Use a different address
+                          </p>
+                          <p class="text-xs text-gray-500">
+                            Enter a new shipping address manually
+                          </p>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <!-- Delivery Info Banner -->
+                <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl flex items-start gap-3">
+                  <div
+                    class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 mt-0.5"
+                  >
+                    <i class="fa-solid fa-circle-info text-blue-600 text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-blue-900">Delivery Information</p>
+                    <p class="text-xs text-blue-700 mt-0.5">
+                      Please ensure your address is accurate for smooth delivery
+                    </p>
+                  </div>
+                </div>
+
+                <!-- City Input -->
+                <div>
+                  <label for="city" class="block text-sm font-semibold text-gray-700 mb-2">
+                    City <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative">
+                    <span
+                      class="absolute left-3.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 pointer-events-none"
+                    >
+                      <i class="fa-solid fa-city text-sm"></i>
+                    </span>
+                    <input
+                      id="city"
+                      type="text"
+                      formControlName="city"
+                      placeholder="e.g. Cairo, Alexandria, Giza"
+                      class="w-full pl-14 pr-4 py-3.5 border-2 rounded-xl focus:outline-none transition-all text-gray-900 placeholder:text-gray-400"
+                      [class.border-red-400]="isFieldInvalid('city')"
+                      [class.focus:border-red-500]="isFieldInvalid('city')"
+                      [class.border-gray-200]="!isFieldInvalid('city')"
+                      [class.focus:border-primary-500]="!isFieldInvalid('city')"
+                    />
+                  </div>
+                  @if (isFieldInvalid('city')) {
+                    <p class="text-xs text-red-600 mt-1.5 flex items-center gap-1">
+                      <i class="fa-solid fa-circle-exclamation"></i>
+                      @if (shippingForm.controls.city.hasError('required')) {
+                        City is required.
+                      } @else {
+                        City must be at least 2 characters.
+                      }
+                    </p>
+                  }
+                </div>
+
+                <!-- Street Address Input -->
+                <div>
+                  <label for="details" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Street Address <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative">
+                    <span
+                      class="absolute left-3.5 top-3.5 w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 pointer-events-none"
+                    >
+                      <i class="fa-solid fa-location-dot text-sm"></i>
+                    </span>
+                    <textarea
+                      id="details"
+                      rows="3"
+                      formControlName="details"
+                      placeholder="Street name, building number, floor, apartment..."
+                      class="w-full pl-14 pr-4 py-3.5 border-2 rounded-xl focus:outline-none transition-all resize-none text-gray-900 placeholder:text-gray-400"
+                      [class.border-red-400]="isFieldInvalid('details')"
+                      [class.focus:border-red-500]="isFieldInvalid('details')"
+                      [class.border-gray-200]="!isFieldInvalid('details')"
+                      [class.focus:border-primary-500]="!isFieldInvalid('details')"
+                    ></textarea>
+                  </div>
+                  @if (isFieldInvalid('details')) {
+                    <p class="text-xs text-red-600 mt-1.5 flex items-center gap-1">
+                      <i class="fa-solid fa-circle-exclamation"></i>
+                      @if (shippingForm.controls.details.hasError('required')) {
+                        Street address is required.
+                      } @else {
+                        Please enter at least 5 characters for your street address.
+                      }
+                    </p>
+                  }
+                </div>
+
+                <!-- Phone Number Input -->
+                <div>
+                  <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Phone Number <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative">
+                    <span
+                      class="absolute left-3.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 pointer-events-none"
+                    >
+                      <i class="fa-solid fa-phone text-sm"></i>
+                    </span>
+                    <input
+                      id="phone"
+                      type="tel"
+                      formControlName="phone"
+                      placeholder="01xxxxxxxxx"
+                      class="w-full pl-14 pr-36 py-3.5 border-2 rounded-xl focus:outline-none transition-all text-gray-900 placeholder:text-gray-400"
+                      [class.border-red-400]="isFieldInvalid('phone')"
+                      [class.focus:border-red-500]="isFieldInvalid('phone')"
+                      [class.border-gray-200]="!isFieldInvalid('phone')"
+                      [class.focus:border-primary-500]="!isFieldInvalid('phone')"
+                    />
+                    <span
+                      class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none hidden sm:inline"
+                    >
+                      Egyptian numbers only
+                    </span>
+                  </div>
+                  @if (isFieldInvalid('phone')) {
+                    <p class="text-xs text-red-600 mt-1.5 flex items-center gap-1">
+                      <i class="fa-solid fa-circle-exclamation"></i>
+                      @if (shippingForm.controls.phone.hasError('required')) {
+                        Phone number is required.
+                      } @else {
+                        Enter a valid Egyptian mobile number (e.g. 01012345678).
+                      }
+                    </p>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Method Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+              <div class="bg-linear-to-r from-primary-600 to-primary-700 px-6 py-4">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-wallet"></i>
+                  Payment Method
+                </h2>
+                <p class="text-primary-100 text-sm mt-0.5">Choose how you'd like to pay</p>
+              </div>
+
+              <div class="p-6 space-y-4">
+                <!-- Cash on Delivery Option -->
+                <button
+                  type="button"
+                  (click)="selectPaymentMethod('cash')"
+                  class="w-full p-5 rounded-xl border-2 text-left transition-all flex items-center gap-4 group cursor-pointer"
+                  [class.border-primary-500]="paymentMethod() === 'cash'"
+                  [class.bg-linear-to-r]="paymentMethod() === 'cash'"
+                  [class.from-primary-50]="paymentMethod() === 'cash'"
+                  [class.to-emerald-50]="paymentMethod() === 'cash'"
+                  [class.shadow-sm]="paymentMethod() === 'cash'"
+                  [class.border-gray-200]="paymentMethod() !== 'cash'"
+                  [class.hover:border-gray-300]="paymentMethod() !== 'cash'"
+                >
+                  <div
+                    class="w-14 h-14 rounded-xl flex items-center justify-center transition-all shrink-0"
+                    [class.bg-primary-600]="paymentMethod() === 'cash'"
+                    [class.text-white]="paymentMethod() === 'cash'"
+                    [class.shadow-md]="paymentMethod() === 'cash'"
+                    [class.shadow-primary-600/25]="paymentMethod() === 'cash'"
+                    [class.bg-gray-100]="paymentMethod() !== 'cash'"
+                    [class.text-gray-500]="paymentMethod() !== 'cash'"
+                    [class.group-hover:bg-gray-200]="paymentMethod() !== 'cash'"
+                  >
+                    <i class="fa-solid fa-money-bill text-xl"></i>
+                  </div>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-bold text-gray-900">Cash on Delivery</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-0.5">
+                      Pay when your order arrives at your doorstep
+                    </p>
+                  </div>
+
+                  <div
+                    class="w-7 h-7 rounded-full flex items-center justify-center transition-all shrink-0"
+                    [class.bg-primary-600]="paymentMethod() === 'cash'"
+                    [class.text-white]="paymentMethod() === 'cash'"
+                    [class.border-2]="paymentMethod() !== 'cash'"
+                    [class.border-gray-300]="paymentMethod() !== 'cash'"
+                  >
+                    @if (paymentMethod() === 'cash') {
+                      <i class="fa-solid fa-check text-xs"></i>
+                    }
+                  </div>
+                </button>
+
+                <!-- Pay Online Option -->
+                <button
+                  type="button"
+                  (click)="selectPaymentMethod('card')"
+                  class="w-full p-5 rounded-xl border-2 text-left transition-all flex items-center gap-4 group cursor-pointer"
+                  [class.border-primary-500]="paymentMethod() === 'card'"
+                  [class.bg-linear-to-r]="paymentMethod() === 'card'"
+                  [class.from-primary-50]="paymentMethod() === 'card'"
+                  [class.to-emerald-50]="paymentMethod() === 'card'"
+                  [class.shadow-sm]="paymentMethod() === 'card'"
+                  [class.border-gray-200]="paymentMethod() !== 'card'"
+                  [class.hover:border-gray-300]="paymentMethod() !== 'card'"
+                >
+                  <div
+                    class="w-14 h-14 rounded-xl flex items-center justify-center transition-all shrink-0"
+                    [class.bg-linear-to-br]="paymentMethod() === 'card'"
+                    [class.from-teal-500]="paymentMethod() === 'card'"
+                    [class.to-blue-600]="paymentMethod() === 'card'"
+                    [class.text-white]="paymentMethod() === 'card'"
+                    [class.shadow-md]="paymentMethod() === 'card'"
+                    [class.shadow-blue-600/25]="paymentMethod() === 'card'"
+                    [class.bg-gray-100]="paymentMethod() !== 'card'"
+                    [class.text-gray-500]="paymentMethod() !== 'card'"
+                    [class.group-hover:bg-gray-200]="paymentMethod() !== 'card'"
+                  >
+                    <i class="fa-solid fa-credit-card text-xl"></i>
+                  </div>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-bold text-gray-900">Pay Online</h3>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-0.5">
+                      Secure payment with Credit/Debit Card via Stripe
+                    </p>
+                    <div class="flex items-center gap-2.5 mt-2">
+                      <i class="fa-brands fa-cc-visa text-2xl text-blue-700"></i>
+                      <i class="fa-brands fa-cc-mastercard text-2xl text-orange-600"></i>
+                      <i class="fa-brands fa-cc-amex text-2xl text-sky-600"></i>
+                    </div>
+                  </div>
+
+                  <div
+                    class="w-7 h-7 rounded-full flex items-center justify-center transition-all shrink-0"
+                    [class.bg-primary-600]="paymentMethod() === 'card'"
+                    [class.text-white]="paymentMethod() === 'card'"
+                    [class.border-2]="paymentMethod() !== 'card'"
+                    [class.border-gray-300]="paymentMethod() !== 'card'"
+                  >
+                    @if (paymentMethod() === 'card') {
+                      <i class="fa-solid fa-check text-xs"></i>
+                    }
+                  </div>
+                </button>
+
+                <!-- Security Info Box -->
+                <div
+                  class="flex items-center gap-3 p-4 bg-linear-to-r from-emerald-50 to-green-50 rounded-xl border border-emerald-100"
+                >
+                  <div
+                    class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center shrink-0"
+                  >
+                    <i class="fa-solid fa-shield-halved text-emerald-600 text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-emerald-900">Secure &amp; Encrypted</p>
+                    <p class="text-xs text-emerald-700">
+                      Your payment info is protected with 256-bit SSL encryption
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Sticky Order Summary -->
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm lg:sticky lg:top-24">
+              <div class="bg-linear-to-r from-primary-600 to-primary-700 px-6 py-4">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-bag-shopping"></i>
+                  Order Summary
+                </h2>
+                <p class="text-primary-100 text-sm mt-0.5">
+                  {{ totalItemsCount() }} {{ totalItemsCount() === 1 ? 'item' : 'items' }}
+                </p>
+              </div>
+
+              <div class="p-6">
+                <!-- Cart Items Compact List -->
+                <div class="space-y-3 max-h-56 overflow-y-auto pr-1">
+                  @for (item of cartItems(); track item._id) {
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50">
+                      <div
+                        class="w-12 h-12 rounded-lg bg-white p-1 border border-gray-100 shrink-0 flex items-center justify-center"
+                      >
+                        <img
+                          [src]="item.product.imageCover"
+                          [alt]="item.product.title"
+                          class="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          {{ item.product.title }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                          {{ item.count }} &times; {{ item.price | number: '1.0-0' }} EGP
+                        </p>
+                      </div>
+                      <p class="text-sm font-bold text-gray-900 shrink-0">
+                        {{ item.count * item.price | number: '1.0-0' }}
+                      </p>
+                    </div>
+                  }
+                </div>
+
+                <hr class="border-gray-100 my-5" />
+
+                <!-- Totals -->
+                <div class="space-y-3">
+                  <div class="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span class="font-medium">{{ subtotal() | number: '1.0-0' }} EGP</span>
+                  </div>
+
+                  <div class="flex justify-between text-gray-600">
+                    <span class="flex items-center gap-2">
+                      <i class="fa-solid fa-truck text-gray-400 text-xs"></i>
+                      Shipping
+                    </span>
+                    @if (shippingCost() === 0) {
+                      <span class="text-green-600 font-semibold">FREE</span>
+                    } @else {
+                      <span class="font-medium">{{ shippingCost() }} EGP</span>
+                    }
+                  </div>
+
+                  <hr class="border-gray-100" />
+
+                  <div class="flex justify-between items-center pt-1">
+                    <span class="text-lg font-bold text-gray-900">Total</span>
+                    <div class="text-right">
+                      <span class="text-2xl font-bold text-primary-600">
+                        {{ grandTotal() | number: '1.0-0' }}
+                      </span>
+                      <span class="text-sm text-gray-500 ml-1">EGP</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button
+                  type="submit"
+                  [disabled]="isSubmitting()"
+                  class="w-full mt-6 bg-linear-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-4 rounded-xl font-bold hover:shadow-lg hover:shadow-primary-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  @if (isSubmitting()) {
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>
+                      {{
+                        paymentMethod() === 'card'
+                          ? 'Preparing Payment...'
+                          : 'Placing Order...'
+                      }}
+                    </span>
+                  } @else if (paymentMethod() === 'card') {
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Proceed to Payment</span>
+                  } @else {
+                    <i class="fa-solid fa-box"></i>
+                    <span>Place Order</span>
+                  }
+                </button>
+
+                <!-- Trust Indicators -->
+                <div class="flex items-center justify-center gap-4 mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
+                  <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-green-600"></i>
+                    <span>Secure</span>
+                  </div>
+                  <span class="text-gray-300">|</span>
+                  <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-truck text-blue-600"></i>
+                    <span>Fast Delivery</span>
+                  </div>
+                  <span class="text-gray-300">|</span>
+                  <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-box text-orange-500"></i>
+                    <span>Easy Returns</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
+</section>

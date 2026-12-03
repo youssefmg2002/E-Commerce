@@ -1,0 +1,80 @@
+<!-- Hero carousel -->
+<div class="relative">
+  <div #swiperEl class="swiper home-swiper">
+    <div class="swiper-wrapper">
+      @for (slide of slides; track $index) {
+        <div class="swiper-slide">
+          <div
+            class="h-80 sm:h-90 md:h-100 bg-cover bg-center"
+            [style.backgroundImage]="'url(' + slide.image + ')'"
+          >
+            <div
+              class="w-full h-full bg-linear-to-r from-green-500/90 to-green-400/50 text-white flex items-center"
+            >
+              <div class="container mx-auto px-6 md:px-20">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-4 max-w-96">{{ slide.title }}</h2>
+                <p class="text-sm sm:text-base">{{ slide.subtitle }}</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <a
+                    [routerLink]="slide.primaryBtn.link"
+                    class="bg-white border-2 border-white/50 text-green-500 inline-block px-5 sm:px-6 py-2 rounded-lg font-semibold hover:scale-105 transition-transform"
+                  >
+                    {{ slide.primaryBtn.label }}
+                  </a>
+                  <a
+                    [routerLink]="slide.secondaryBtn.link"
+                    class="bg-transparent border-2 border-white/50 text-white inline-block px-5 sm:px-6 py-2 rounded-lg font-semibold hover:scale-105 transition-transform"
+                  >
+                    {{ slide.secondaryBtn.label }}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    <div #paginationEl class="swiper-pagination"></div>
+  </div>
+
+  <button
+    #prevEl
+    type="button"
+    aria-label="Previous slide"
+    class="absolute left-4 top-1/2 -translate-y-1/2 z-10 cursor-pointer bg-white/90 hover:bg-white text-green-500 hover:text-green-600 rounded-full w-12 h-12 hidden md:flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
+  >
+    <i class="fa-solid fa-chevron-left text-lg"></i>
+  </button>
+  <button
+    #nextEl
+    type="button"
+    aria-label="Next slide"
+    class="absolute right-4 top-1/2 -translate-y-1/2 z-10 cursor-pointer bg-white/90 hover:bg-white text-green-500 hover:text-green-600 rounded-full w-12 h-12 hidden md:flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
+  >
+    <i class="fa-solid fa-chevron-right text-lg"></i>
+  </button>
+</div>
+
+<!-- Features strip -->
+<section class="py-8 bg-gray-50">
+  <div class="container mx-auto px-4 md:px-10">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (feature of features; track feature.title) {
+        <div
+          class="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300"
+        >
+          <div
+            class="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
+            [class]="feature.colorClasses"
+          >
+            <i class="text-xl" [class]="feature.icon"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-gray-800 text-sm">{{ feature.title }}</h3>
+            <p class="text-xs text-gray-500">{{ feature.description }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
